@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الذكاء العاطفي المتطور</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --primary: #8b5cf6;
+            --secondary: #ec4899;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --glass: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+        body {
+            background: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        /* الكارد الرئيسي - يبدأ بعرض كبير 800px مع انتقال ناعم */
+        .container {
+            width: 100%;
+            max-width: 800px; 
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: max-width 0.5s ease, padding 0.5s ease; /* تأثير التصغير */
+        }
+
+        /* كلاس إضافي سيتم تفعيله بالـ JavaScript لتصغير الكارد */
+        .container.quiz-mode {
+            max-width: 550px;
+            padding: 30px;
+        }
+
+        .hero { text-align: center; }
+        .hero h1 { 
+            font-size: 3rem; 
+            font-weight: 900; 
+            background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        .hero p { color: var(--text-dim); font-size: 1.2rem; margin-bottom: 40px; }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .f-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+        .f-card:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.07); }
+        .f-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+        .f-title { font-weight: 700; font-size: 0.9rem; }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white; border: none; padding: 18px 60px;
+            font-size: 1.3rem; font-weight: 700; border-radius: 100px;
+            cursor: pointer; transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(236, 72, 153, 0.3);
+        }
+
+        .quiz-header { margin-bottom: 30px; }
+        .progress-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary)); width: 0%; transition: 0.5s; }
+        
+        .question-box h2 { font-size: 1.6rem; margin-bottom: 25px; line-height: 1.5; }
+        
+        .options { display: grid; gap: 12px; }
+        .option-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            padding: 15px 20px; border-radius: 15px; color: white;
+            text-align: inherit; font-size: 1.05rem; cursor: pointer; transition: 0.2s;
+        }
+        .option-btn:hover { background: rgba(255,255,255,0.1); border-color: var(--primary); }
+
+        .result-card { display: none; }
+        .score-summary {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 25px 0;
+        }
+        .s-box { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 20px; text-align: center; }
+        .s-val { font-size: 2.2rem; font-weight: 900; color: var(--primary); }
+        .result-text {
+            background: rgba(255,255,255,0.03); padding: 20px; border-radius: 20px;
+            line-height: 1.7; margin-top: 15px; border-inline-start: 4px solid var(--secondary);
+            font-size: 0.95rem;
+        }
+        .category-title { color: var(--secondary); font-weight: 800; margin-top: 15px; font-size: 1.1rem; }
+        .hidden { display: none; }
+
+        #languageSelect {
+            position: fixed; top: 20px; left: 20px; z-index: 100;
+            padding: 8px 15px; border-radius: 20px; border: none; font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<select id="languageSelect" onchange="changeLanguage()">
+    <option value="ar">العربية</option>
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+</select>
+
+<div class="container" id="mainContainer">
+    <div id="homeScreen" class="hero">
+        <h1 id="mainTitle">الذكاء العاطفي</h1>
+        <p id="mainSubtitle">اكتشف مهاراتك العاطفية والاجتماعية من خلال اختبار دقيق ومبسط</p>
+        
+        <div class="features-grid">
+            <div class="f-card"><span class="f-icon">🧠</span><div class="f-title" id="f1">الوعي بالذات</div></div>
+            <div class="f-card"><span class="f-icon">⚖️</span><div class="f-title" id="f2">التحكم بالنفس</div></div>
+            <div class="f-card"><span class="f-icon">🤝</span><div class="f-title" id="f3">الذكاء الاجتماعي</div></div>
+            <div class="f-card"><span class="f-icon">🎯</span><div class="f-title" id="f4">تحليل دقيق</div></div>
+        </div>
+
+        <button class="btn-start" onclick="startQuiz()" id="startBtn">ابدأ الاختبار الآن</button>
+        <p id="mainNote" style="margin-top: 20px; font-size: 0.9rem; opacity: 0.7;">أجب عن الأسئلة بتلقائية وبسرعة</p>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+        <div class="quiz-header">
+            <span id="qNumber" style="color: var(--secondary); font-weight: 700;">سؤال 1 من 20</span>
+            <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+        <div class="question-box">
+            <h2 id="questionText"></h2>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+    </div>
+
+    <div id="resultScreen" class="result-card">
+        <h2 id="resHeader" style="text-align: center; margin-bottom: 20px;">تحليل ملفك العاطفي</h2>
+        <div class="score-summary">
+            <div class="s-box">
+                <div id="intLabel" style="font-size: 0.8rem;">الذكاء الداخلي</div>
+                <div id="internalScore" class="s-val">0</div>
+            </div>
+            <div class="s-box">
+                <div id="socLabel" style="font-size: 0.8rem;">الذكاء الاجتماعي</div>
+                <div id="socialScore" class="s-val">0</div>
+            </div>
+        </div>
+        <div id="resultContent"></div>
+        <button class="btn-start" style="width: 100%; margin-top: 30px;" onclick="location.reload()" id="restartBtn">إعادة الاختبار</button>
+    </div>
+</div>
+
+<script>
+    // ... (نفس مصفوفة الترجمة والأسئلة السابقة) ...
+    const translations = {
+        ar: {
+            title: "الذكاء العاطفي", subtitle: "اكتشف مهاراتك العاطفية والاجتماعية من خلال اختبار دقيق ومبسط",
+            f1: "الوعي بالذات", f2: "التحكم بالنفس", f3: "الذكاء الاجتماعي", f4: "تحليل دقيق",
+            start: "ابدأ الاختبار الآن", note: "أجب عن الأسئلة بتلقائية وبسرعة",
+            qOf: "سؤال $1 من 20", resHeader: "تحليل ملفك العاطفي", intLabel: "الذكاء الداخلي",
+            socLabel: "الذكاء الاجتماعي", restart: "إعادة الاختبار",
+            options: ["دائماً", "غالباً", "أحياناً", "نادراً", "أبداً"],
+            catInt: "الذكاء العاطفي الداخلي", catSoc: "الذكاء العاطفي الاجتماعي",
+            resInt: ["🔹 إدارة مشاعرك ليست نقطة قوتك.","🔹 أنت في المستوى المتوسط عاطفياً.","🔹 أنت تدير مشاعرك جيداً وبنضج!"],
+            resSoc: ["🔹 تجد صعوبة في فهم الآخرين.","🔹 أنت في المستوى المتوسط اجتماعياً.","🔹 مشاعر الآخرين ليست سراً بالنسبة لك!"]
+        },
+        en: {
+            title: "Emotional Intelligence", subtitle: "Discover your emotional and social skills",
+            f1: "Self-Awareness", f2: "Self-Control", f3: "Social IQ", f4: "Analysis",
+            start: "Start Test Now", note: "Answer spontaneously",
+            qOf: "Question $1 of 20", resHeader: "Your Profile", intLabel: "Internal EQ",
+            socLabel: "Social EQ", restart: "Restart",
+            options: ["Always", "Often", "Sometimes", "Rarely", "Never"],
+            catInt: "Internal EQ", catSoc: "Social EQ",
+            resInt: ["🔹 Managing emotions is a challenge.","🔹 You are at an average level.","🔹 You manage emotions maturely!"],
+            resSoc: ["🔹 You struggle with social cues.","🔹 You have average social skills.","🔹 You understand others perfectly!"]
+        },
+        fr: {
+            title: "Intelligence Émotionnelle", subtitle: "Découvrez vos compétences",
+            f1: "Conscience", f2: "Contrôle", f3: "Social", f4: "Analyse",
+            start: "Commencer", note: "Répondez vite",
+            qOf: "Question $1 sur 20", resHeader: "Analyse", intLabel: "QE Interne",
+            socLabel: "QE Social", restart: "Recommencer",
+            options: ["Toujours", "Souvent", "Parfois", "Rarement", "Jamais"],
+            catInt: "QE Interne", catSoc: "QE Social",
+            resInt: ["🔹 Gestion émotionnelle difficile.","🔹 Vous êtes au niveau moyen.","🔹 Vous gérez bien vos émotions !"],
+            resSoc: ["🔹 Difficultés relationnelles.","🔹 Niveau social moyen.","🔹 Très bonne empathie !"]
+        }
+    };
+
+    const questionsData = [
+        { ar: "هل تستطيع تحديد مشاعرك بدقة؟", en: "Can you identify your feelings?", fr: "Identifiez-vous vos émotions ?", reverse: false },
+        { ar: "هل تعرف سبب توترك عندما تكون منزعجًا؟", en: "Do you know why you're stressed?", fr: "Savez-vous pourquoi vous stressez ?", reverse: true },
+        { ar: "هل تلاحظ تغير مزاجك بسرعة؟", en: "Do you notice mood changes?", fr: "Remarquez-vous vos humeurs ?", reverse: true },
+        { ar: "هل تعرف كيف تؤثر مشاعرك على قراراتك؟", en: "Do emotions affect your decisions?", fr: "Les émotions affectent vos décisions ?", reverse: false },
+        { ar: "هل تستطيع إيجاد الكلمات لوصف ما تشعر به؟", en: "Can you find words for feelings?", fr: "Trouvez-vous les mots justes ?", reverse: true },
+        { ar: "هل تتحكم في غضبك عند الاستفزاز؟", en: "Do you control your anger?", fr: "Contrôlez-vous votre colère ?", reverse: true },
+        { ar: "هل تتجنب التصرف باندفاع؟", en: "Do you avoid acting impulsively?", fr: "Évitez-vous d'être impulsif ?", reverse: true },
+        { ar: "هل تستطيع تهدئة نفسك بسرعة؟", en: "Can you calm yourself down?", fr: "Pouvez-vous vous calmer ?", reverse: false },
+        { ar: "هل تفكر قبل أن تتكلم؟", en: "Do you think before you speak?", fr: "Réfléchissez-vous avant de parler ?", reverse: false },
+        { ar: "عندما تغضب، هل تهدأ بسرعة؟", en: "Do you calm down quickly?", fr: "Vous calmez-vous vite ?", reverse: true },
+        { ar: "هل تلاحظ عندما يكون شخص ما حزينًا؟", en: "Do you notice if someone is sad?", fr: "Voyez-vous la tristesse d'autrui ?", reverse: true },
+        { ar: "هل تستمع للآخرين دون مقاطعة؟", en: "Do you listen without interrupting?", fr: "Écoutez-vous sans interrompre ?", reverse: true },
+        { ar: "هل تحاول فهم وجهة نظر الآخرين؟", en: "Try to understand others?", fr: "Comprenez-vous les autres ?", reverse: true },
+        { ar: "هل يسهل عليك معرفة مشاعر الآخرين؟", en: "Easy to know others' feelings?", fr: "Sentez-vous les émotions d'autrui ?", reverse: false },
+        { ar: "هل تفهم سبب شعور الناس بما يشعرون به؟", en: "Understand why people feel that?", fr: "Comprenez-vous les sentiments ?", reverse: true },
+        { ar: "هل تستطيع حل الخلافات بهدوء؟", en: "Resolve conflicts calmly?", fr: "Gérez-vous les conflits ?", reverse: false },
+        { ar: "هل تعمل جيدًا ضمن فريق؟", en: "Do you work well in a team?", fr: "Travaillez-vous bien en équipe ?", reverse: false },
+        { ar: "هل تتكلم باحترام عند الاختلاف؟", en: "Respectful when disagreeing?", fr: "Respectez-vous les désaccords ?", reverse: true },
+        { ar: "هل تستطيع تهدئة شخص متوتر؟", en: "Can you calm someone stressed?", fr: "Calmez-vous les gens ?", reverse: true },
+        { ar: "هل تبني علاقات جيدة بسهولة؟", en: "Build relations easily?", fr: "Nouez-vous des liens ?", reverse: false }
+    ];
+
+    let currentQ = 0;
+    let internalScores = [];
+    let socialScores = [];
+    let lang = "ar";
+
+    function changeLanguage() {
+        lang = document.getElementById("languageSelect").value;
+        const t = translations[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = (lang === "ar" ? "rtl" : "ltr");
+        document.getElementById("mainTitle").innerText = t.title;
+        document.getElementById("mainSubtitle").innerText = t.subtitle;
+        document.getElementById("f1").innerText = t.f1; document.getElementById("f2").innerText = t.f2;
+        document.getElementById("f3").innerText = t.f3; document.getElementById("f4").innerText = t.f4;
+        document.getElementById("startBtn").innerText = t.start;
+        document.getElementById("mainNote").innerText = t.note;
+        document.getElementById("resHeader").innerText = t.resHeader;
+        document.getElementById("intLabel").innerText = t.intLabel;
+        document.getElementById("socLabel").innerText = t.socLabel;
+        document.getElementById("restartBtn").innerText = t.restart;
+
+        if (!document.getElementById("quizScreen").classList.contains("hidden")) showQuestion();
+    }
+
+    function startQuiz() {
+        // إضافة كلاس التصغير للكارد الرئيسي
+        document.getElementById('mainContainer').classList.add('quiz-mode');
+        
+        document.getElementById('homeScreen').classList.add('hidden');
+        document.getElementById('quizScreen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questionsData[currentQ];
+        const t = translations[lang];
+        document.getElementById('questionText').innerText = q[lang];
+        document.getElementById('qNumber').innerText = t.qOf.replace("$1", currentQ + 1);
+        document.getElementById('progressFill').style.width = `${((currentQ) / 20) * 100}%`;
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+
+        t.options.forEach((opt, index) => {
+            let score = q.reverse ? (5 - index) : (index + 1);
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => nextQuestion(score);
+            container.appendChild(btn);
+        });
+    }
+
+    function nextQuestion(score) {
+        if (currentQ < 10) internalScores.push(score);
+        else socialScores.push(score);
+
+        currentQ++;
+        if (currentQ < 20) showQuestion();
+        else showResults();
+    }
+
+    function showResults() {
+        document.getElementById('quizScreen').classList.add('hidden');
+        document.getElementById('resultScreen').style.display = 'block';
+        const t = translations[lang];
+
+        const intTotal = internalScores.reduce((a, b) => a + b, 0);
+        const socTotal = socialScores.reduce((a, b) => a + b, 0);
+
+        document.getElementById('internalScore').innerText = intTotal;
+        document.getElementById('socialScore').innerText = socTotal;
+
+        let html = `<div class="category-title">${t.catInt}</div>`;
+        let iIdx = intTotal < 27 ? 0 : (intTotal <= 40 ? 1 : 2);
+        html += `<div class="result-text">${t.resInt[iIdx]}</div>`;
+
+        html += `<div class="category-title" style="margin-top:20px">${t.catSoc}</div>`;
+        let sIdx = socTotal < 30 ? 0 : (socTotal <= 40 ? 1 : 2);
+        html += `<div class="result-text">${t.resSoc[sIdx]}</div>`;
+
+        document.getElementById('resultContent').innerHTML = html;
+    }
+</script>
+</body>
+</html>
